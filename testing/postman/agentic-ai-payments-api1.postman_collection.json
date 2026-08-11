@@ -1,0 +1,823 @@
+{
+  "info" : {
+    "_postman_id" : "41e1b555-f127-4036-b6d9-61a5731c6da3",
+    "name" : "Agentic AI Payments API1",
+    "description" : "Generated Postman collection for agentic-ai-payments-api1",
+    "schema" : "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable" : [ {
+    "key" : "baseUrl",
+    "value" : "http://localhost:8080",
+    "type" : "string"
+  }, {
+    "key" : "bearerToken",
+    "value" : "",
+    "type" : "string"
+  }, {
+    "key" : "resourceId",
+    "value" : "sample-id",
+    "type" : "string"
+  }, {
+    "key" : "clientId",
+    "value" : "generated-service-client",
+    "type" : "string"
+  }, {
+    "key" : "clientSecret",
+    "value" : "change-me",
+    "type" : "string"
+  }, {
+    "key" : "scope",
+    "value" : "api.read api.write",
+    "type" : "string"
+  } ],
+  "item" : [ {
+    "name" : "Health",
+    "item" : [ {
+      "name" : "Liveness",
+      "request" : {
+        "auth" : {
+          "type" : "noauth"
+        },
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/actuator/health/liveness",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "actuator", "health", "liveness" ]
+        }
+      }
+    }, {
+      "name" : "Health check",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/health",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "health" ]
+        }
+      }
+    } ]
+  }, {
+    "name" : "Security",
+    "item" : [ {
+      "name" : "Get OAuth2 Token",
+      "request" : {
+        "auth" : {
+          "type" : "basic",
+          "basic" : [ {
+            "key" : "username",
+            "value" : "{{clientId}}",
+            "type" : "string"
+          }, {
+            "key" : "password",
+            "value" : "{{clientSecret}}",
+            "type" : "string"
+          } ]
+        },
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Content-Type",
+          "value" : "application/x-www-form-urlencoded"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "body" : {
+          "mode" : "urlencoded",
+          "urlencoded" : [ {
+            "key" : "grant_type",
+            "value" : "client_credentials",
+            "type" : "text"
+          }, {
+            "key" : "scope",
+            "value" : "{{scope}}",
+            "type" : "text"
+          } ]
+        },
+        "url" : {
+          "raw" : "{{baseUrl}}/oauth2/token",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "oauth2", "token" ]
+        }
+      },
+      "event" : [ {
+        "listen" : "test",
+        "script" : {
+          "type" : "text/javascript",
+          "exec" : [ "const json = pm.response.json();", "if (json.access_token) {", "  pm.collectionVariables.set(\"bearerToken\", json.access_token);", "}" ]
+        }
+      } ]
+    } ]
+  }, {
+    "name" : "Agents",
+    "item" : [ {
+      "name" : "List agents",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/agents",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "agents" ]
+        }
+      }
+    }, {
+      "name" : "Register an AI agent",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/agents",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "agents" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"name\" : \"name\",\n  \"description\" : \"description\",\n  \"spending_policy\" : {\n    \"monthly_limit\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    },\n    \"require_human_approval_above\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    },\n    \"allowed_merchants\" : [ \"allowed_merchants\", \"allowed_merchants\" ],\n    \"allowed_currencies\" : [ \"allowed_currencies\", \"allowed_currencies\" ],\n    \"allowed_payment_methods\" : [ null, null ],\n    \"max_transaction\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    },\n    \"daily_limit\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    }\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Get agent",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/agents/agt_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "agents", "agt_01JABC123" ]
+        }
+      }
+    }, {
+      "name" : "Update agent",
+      "request" : {
+        "method" : "PATCH",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/agents/agt_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "agents", "agt_01JABC123" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"name\" : \"name\",\n  \"description\" : \"description\",\n  \"status\" : \"active\",\n  \"spending_policy\" : {\n    \"monthly_limit\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    },\n    \"require_human_approval_above\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    },\n    \"allowed_merchants\" : [ \"allowed_merchants\", \"allowed_merchants\" ],\n    \"allowed_currencies\" : [ \"allowed_currencies\", \"allowed_currencies\" ],\n    \"allowed_payment_methods\" : [ null, null ],\n    \"max_transaction\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    },\n    \"daily_limit\" : {\n      \"amount\" : 12500,\n      \"currency\" : \"USD\"\n    }\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "Customers",
+    "item" : [ {
+      "name" : "List customers",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/customers?limit=1&cursor=sample-cursor",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "customers" ],
+          "query" : [ {
+            "key" : "limit",
+            "value" : 1
+          }, {
+            "key" : "cursor",
+            "value" : "sample-cursor"
+          } ]
+        }
+      }
+    }, {
+      "name" : "Create customer",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/customers",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "customers" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"email\" : \"email\",\n  \"name\" : \"name\",\n  \"country\" : \"country\",\n  \"metadata\" : {\n    \"key\" : \"\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Get customer",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/customers/cus_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "customers", "cus_01JABC123" ]
+        }
+      }
+    }, {
+      "name" : "Update customer",
+      "request" : {
+        "method" : "PATCH",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/customers/cus_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "customers", "cus_01JABC123" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"email\" : \"email\",\n  \"name\" : \"name\",\n  \"metadata\" : {\n    \"key\" : \"\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "Payment Methods",
+    "item" : [ {
+      "name" : "List customer payment methods",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-methods?customer_id={{resourceId}}&type=card",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-methods" ],
+          "query" : [ {
+            "key" : "customer_id",
+            "value" : "{{resourceId}}"
+          }, {
+            "key" : "type",
+            "value" : "card"
+          } ]
+        }
+      }
+    }, {
+      "name" : "Create or tokenize a payment method",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-methods",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-methods" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"customer_id\" : \"customer_id\",\n  \"type\" : \"card\",\n  \"token\" : \"token\",\n  \"metadata\" : {\n    \"key\" : \"\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Detach payment method",
+      "request" : {
+        "method" : "DELETE",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-methods/pm_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-methods", "pm_01JABC123" ]
+        }
+      }
+    }, {
+      "name" : "Get payment method",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-methods/pm_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-methods", "pm_01JABC123" ]
+        }
+      }
+    } ]
+  }, {
+    "name" : "Payment Intents",
+    "item" : [ {
+      "name" : "List payment intents",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-intents?customer_id={{resourceId}}&agent_id={{resourceId}}&status=requires_payment_method&limit=1&cursor=sample-cursor",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-intents" ],
+          "query" : [ {
+            "key" : "customer_id",
+            "value" : "{{resourceId}}"
+          }, {
+            "key" : "agent_id",
+            "value" : "{{resourceId}}"
+          }, {
+            "key" : "status",
+            "value" : "requires_payment_method"
+          }, {
+            "key" : "limit",
+            "value" : 1
+          }, {
+            "key" : "cursor",
+            "value" : "sample-cursor"
+          } ]
+        }
+      }
+    }, {
+      "name" : "Create payment intent",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-intents",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-intents" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"amount\" : {\n    \"amount\" : 12500,\n    \"currency\" : \"USD\"\n  },\n  \"customer_id\" : \"customer_id\",\n  \"agent_id\" : \"agent_id\",\n  \"payment_method_id\" : \"payment_method_id\",\n  \"description\" : \"description\",\n  \"merchant\" : {\n    \"country\" : \"country\",\n    \"category_code\" : \"category_code\",\n    \"name\" : \"name\",\n    \"merchant_id\" : \"merchant_id\",\n    \"url\" : \"https://openapi-generator.tech\"\n  },\n  \"capture_method\" : \"automatic\",\n  \"confirmation_method\" : \"automatic\",\n  \"return_url\" : \"https://openapi-generator.tech\",\n  \"expires_at\" : 948603367000,\n  \"metadata\" : {\n    \"key\" : \"\"\n  },\n  \"agent_context\" : {\n    \"initiated_by\" : \"agent\",\n    \"user_request_id\" : \"user_request_id\",\n    \"purpose\" : \"purpose\",\n    \"task_id\" : \"task_id\",\n    \"reasoning_reference\" : \"reasoning_reference\"\n  },\n  \"approval_policy\" : {\n    \"approver_type\" : \"customer\",\n    \"approval_token\" : \"approval_token\",\n    \"required\" : true\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Cancel payment intent",
+      "request" : {
+        "method" : "DELETE",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-intents/pi_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-intents", "pi_01JABC123" ]
+        }
+      }
+    }, {
+      "name" : "Get payment intent",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-intents/pi_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-intents", "pi_01JABC123" ]
+        }
+      }
+    }, {
+      "name" : "Update payment intent",
+      "request" : {
+        "method" : "PATCH",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-intents/pi_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-intents", "pi_01JABC123" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"description\" : \"description\",\n  \"payment_method_id\" : \"payment_method_id\",\n  \"metadata\" : {\n    \"key\" : \"\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "Payments",
+    "item" : [ {
+      "name" : "Execute payment",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payment-intents/pi_01JABC123/execute",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payment-intents", "pi_01JABC123", "execute" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"confirmation_token\" : \"confirmation_token\",\n  \"three_ds_result\" : \"three_ds_result\",\n  \"metadata\" : {\n    \"key\" : \"\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Get payment",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payments/pay_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payments", "pay_01JABC123" ]
+        }
+      }
+    }, {
+      "name" : "List payments",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payments?customer_id={{resourceId}}&agent_id={{resourceId}}&status=pending&limit=1&cursor=sample-cursor",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payments" ],
+          "query" : [ {
+            "key" : "customer_id",
+            "value" : "{{resourceId}}"
+          }, {
+            "key" : "agent_id",
+            "value" : "{{resourceId}}"
+          }, {
+            "key" : "status",
+            "value" : "pending"
+          }, {
+            "key" : "limit",
+            "value" : 1
+          }, {
+            "key" : "cursor",
+            "value" : "sample-cursor"
+          } ]
+        }
+      }
+    } ]
+  }, {
+    "name" : "Authorizations",
+    "item" : [ {
+      "name" : "Authorize payment",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payments/pay_01JABC123/authorize",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payments", "pay_01JABC123", "authorize" ]
+        }
+      }
+    }, {
+      "name" : "Get authorization",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/authorizations/auth_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "authorizations", "auth_01JABC123" ]
+        }
+      }
+    } ]
+  }, {
+    "name" : "Captures",
+    "item" : [ {
+      "name" : "Capture authorized payment",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/authorizations/auth_01JABC123/capture",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "authorizations", "auth_01JABC123", "capture" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"amount\" : {\n    \"amount\" : 12500,\n    \"currency\" : \"USD\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    } ]
+  }, {
+    "name" : "Refunds",
+    "item" : [ {
+      "name" : "List payment refunds",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payments/pay_01JABC123/refunds",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payments", "pay_01JABC123", "refunds" ]
+        }
+      }
+    }, {
+      "name" : "Create refund",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/payments/pay_01JABC123/refunds",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "payments", "pay_01JABC123", "refunds" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"amount\" : {\n    \"amount\" : 12500,\n    \"currency\" : \"USD\"\n  },\n  \"reason\" : \"duplicate\",\n  \"metadata\" : {\n    \"key\" : \"\"\n  }\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Get refund",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/refunds/ref_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "refunds", "ref_01JABC123" ]
+        }
+      }
+    } ]
+  }, {
+    "name" : "Webhooks",
+    "item" : [ {
+      "name" : "List webhook endpoints",
+      "request" : {
+        "method" : "GET",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/webhooks",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "webhooks" ]
+        }
+      }
+    }, {
+      "name" : "Register webhook endpoint",
+      "request" : {
+        "method" : "POST",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Content-Type",
+          "value" : "application/json"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/webhooks",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "webhooks" ]
+        },
+        "body" : {
+          "mode" : "raw",
+          "raw" : "{\n  \"url\" : \"https://openapi-generator.tech\",\n  \"events\" : [ null, null ]\n}",
+          "options" : {
+            "raw" : {
+              "language" : "json"
+            }
+          }
+        }
+      }
+    }, {
+      "name" : "Delete webhook",
+      "request" : {
+        "method" : "DELETE",
+        "header" : [ {
+          "key" : "Authorization",
+          "value" : "Bearer {{bearerToken}}"
+        }, {
+          "key" : "Accept",
+          "value" : "application/json"
+        } ],
+        "url" : {
+          "raw" : "{{baseUrl}}/webhooks/wh_01JABC123",
+          "host" : [ "{{baseUrl}}" ],
+          "path" : [ "webhooks", "wh_01JABC123" ]
+        }
+      }
+    } ]
+  } ]
+}

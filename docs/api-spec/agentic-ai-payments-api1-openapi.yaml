@@ -1,0 +1,2605 @@
+openapi: 3.0.3
+info:
+  description: |
+    API for AI agents to initiate and execute payments using cards,
+    bank accounts, and digital wallets.
+
+    The API is designed around explicit payment intents, delegated
+    agent authorization, idempotent execution, and auditable payment
+    state transitions.
+
+    Agents must never receive or store raw card or bank credentials.
+    Payment instruments should be tokenized by the payment provider.
+  title: Agentic AI Payments API1
+  version: 1.0.0
+servers:
+- description: Production
+  url: https://api.example-payments.com/v1
+- description: Sandbox
+  url: https://sandbox.example-payments.com/v1
+security:
+- OAuth2:
+  - payments:read
+  - payments:write
+tags:
+- name: Agents
+- name: Customers
+- name: Payment Methods
+- name: Payment Intents
+- name: Payments
+- name: Authorizations
+- name: Captures
+- name: Refunds
+- name: Webhooks
+- name: Health
+paths:
+  /agents:
+    get:
+      operationId: listAgents
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listAgents_200_response"
+          description: Agent list
+      security:
+      - OAuth2:
+        - agents:read
+      summary: List agents
+      tags:
+      - Agents
+      x-accepts: application/json
+      x-tags:
+      - tag: Agents
+    post:
+      operationId: createAgent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAgentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+          description: Agent registered
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Invalid request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Authentication failed
+      security:
+      - OAuth2:
+        - agents:write
+      summary: Register an AI agent
+      tags:
+      - Agents
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Agents
+  /agents/{agentId}:
+    get:
+      operationId: getAgent
+      parameters:
+      - explode: false
+        in: path
+        name: agentId
+        required: true
+        schema:
+          example: agt_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+          description: Agent
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Resource not found
+      security:
+      - OAuth2:
+        - agents:read
+      summary: Get agent
+      tags:
+      - Agents
+      x-accepts: application/json
+      x-tags:
+      - tag: Agents
+    patch:
+      operationId: updateAgent
+      parameters:
+      - explode: false
+        in: path
+        name: agentId
+        required: true
+        schema:
+          example: agt_01JABC123
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAgentRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+          description: Updated agent
+      security:
+      - OAuth2:
+        - agents:write
+      summary: Update agent
+      tags:
+      - Agents
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Agents
+  /customers:
+    get:
+      operationId: listCustomers
+      parameters:
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerList"
+          description: Customer list
+      security:
+      - OAuth2:
+        - customers:read
+      summary: List customers
+      tags:
+      - Customers
+      x-accepts: application/json
+      x-tags:
+      - tag: Customers
+    post:
+      operationId: createCustomer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomerRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+          description: Customer created
+      security:
+      - OAuth2:
+        - customers:write
+      summary: Create customer
+      tags:
+      - Customers
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Customers
+  /customers/{customerId}:
+    get:
+      operationId: getCustomer
+      parameters:
+      - explode: false
+        in: path
+        name: customerId
+        required: true
+        schema:
+          example: cus_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+          description: Customer
+      security:
+      - OAuth2:
+        - customers:read
+      summary: Get customer
+      tags:
+      - Customers
+      x-accepts: application/json
+      x-tags:
+      - tag: Customers
+    patch:
+      operationId: updateCustomer
+      parameters:
+      - explode: false
+        in: path
+        name: customerId
+        required: true
+        schema:
+          example: cus_01JABC123
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+          description: Updated customer
+      security:
+      - OAuth2:
+        - customers:write
+      summary: Update customer
+      tags:
+      - Customers
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Customers
+  /payment-methods:
+    get:
+      operationId: listPaymentMethods
+      parameters:
+      - explode: true
+        in: query
+        name: customer_id
+        required: true
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: type
+        required: false
+        schema:
+          $ref: "#/components/schemas/PaymentMethodType"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listPaymentMethods_200_response"
+          description: Payment methods
+      security:
+      - OAuth2:
+        - payment_methods:read
+      summary: List customer payment methods
+      tags:
+      - Payment Methods
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Methods
+    post:
+      operationId: createPaymentMethod
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentMethodRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentMethod"
+          description: Payment method created
+      security:
+      - OAuth2:
+        - payment_methods:write
+      summary: Create or tokenize a payment method
+      tags:
+      - Payment Methods
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Methods
+  /payment-methods/{paymentMethodId}:
+    delete:
+      operationId: deletePaymentMethod
+      parameters:
+      - explode: false
+        in: path
+        name: paymentMethodId
+        required: true
+        schema:
+          example: pm_01JABC123
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Payment method detached
+      security:
+      - OAuth2:
+        - payment_methods:write
+      summary: Detach payment method
+      tags:
+      - Payment Methods
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Methods
+    get:
+      operationId: getPaymentMethod
+      parameters:
+      - explode: false
+        in: path
+        name: paymentMethodId
+        required: true
+        schema:
+          example: pm_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentMethod"
+          description: Payment method
+      security:
+      - OAuth2:
+        - payment_methods:read
+      summary: Get payment method
+      tags:
+      - Payment Methods
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Methods
+  /payment-intents:
+    get:
+      operationId: listPaymentIntents
+      parameters:
+      - explode: true
+        in: query
+        name: customer_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: agent_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          $ref: "#/components/schemas/PaymentIntentStatus"
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntentList"
+          description: Payment intent list
+      security:
+      - OAuth2:
+        - payments:read
+      summary: List payment intents
+      tags:
+      - Payment Intents
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Intents
+    post:
+      description: |
+        Creates a payment intent representing the agent's proposed
+        transaction. Creation does not necessarily move money.
+
+        The payment intent can contain constraints such as:
+        - Maximum amount
+        - Currency
+        - Allowed payment methods
+        - Merchant
+        - Agent
+        - Expiration
+        - Human approval requirements
+      operationId: createPaymentIntent
+      parameters:
+      - description: |
+          Unique key for safely retrying a mutating operation.
+          Reusing a key with a different request body must return 409.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          example: 01JABC123XYZ789
+          maxLength: 255
+          minLength: 16
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentIntentRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+          description: Payment intent created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Invalid request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Authentication failed
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Conflict or idempotency violation
+      security:
+      - OAuth2:
+        - payments:write
+      summary: Create payment intent
+      tags:
+      - Payment Intents
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Intents
+  /payment-intents/{paymentIntentId}:
+    delete:
+      operationId: cancelPaymentIntent
+      parameters:
+      - explode: false
+        in: path
+        name: paymentIntentId
+        required: true
+        schema:
+          example: pi_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+          description: Cancelled payment intent
+      security:
+      - OAuth2:
+        - payments:write
+      summary: Cancel payment intent
+      tags:
+      - Payment Intents
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Intents
+    get:
+      operationId: getPaymentIntent
+      parameters:
+      - explode: false
+        in: path
+        name: paymentIntentId
+        required: true
+        schema:
+          example: pi_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+          description: Payment intent
+      security:
+      - OAuth2:
+        - payments:read
+      summary: Get payment intent
+      tags:
+      - Payment Intents
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Intents
+    patch:
+      operationId: updatePaymentIntent
+      parameters:
+      - explode: false
+        in: path
+        name: paymentIntentId
+        required: true
+        schema:
+          example: pi_01JABC123
+          type: string
+        style: simple
+      - description: |
+          Unique key for safely retrying a mutating operation.
+          Reusing a key with a different request body must return 409.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          example: 01JABC123XYZ789
+          maxLength: 255
+          minLength: 16
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePaymentIntentRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+          description: Updated payment intent
+      security:
+      - OAuth2:
+        - payments:write
+      summary: Update payment intent
+      tags:
+      - Payment Intents
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Payment Intents
+  /payment-intents/{paymentIntentId}/execute:
+    post:
+      description: |
+        Executes a payment intent.
+
+        This is the primary endpoint exposed to an authorized AI agent.
+        Execution is idempotent and evaluates:
+        - Agent authorization
+        - Payment limits
+        - Payment method validity
+        - Risk controls
+        - Required customer approval
+        - Regulatory requirements
+        - Merchant requirements
+
+        The result may be succeeded, failed, processing, or require_action.
+      operationId: executePayment
+      parameters:
+      - explode: false
+        in: path
+        name: paymentIntentId
+        required: true
+        schema:
+          example: pi_01JABC123
+          type: string
+        style: simple
+      - description: |
+          Unique key for safely retrying a mutating operation.
+          Reusing a key with a different request body must return 409.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          example: 01JABC123XYZ789
+          maxLength: 255
+          minLength: 16
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutePaymentRequest"
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+          description: Payment execution result
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentExecutionError"
+          description: Payment failed or requires action
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Conflict or idempotency violation
+      security:
+      - OAuth2:
+        - payments:execute
+      summary: Execute payment
+      tags:
+      - Payments
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Payments
+  /payments/{paymentId}:
+    get:
+      operationId: getPayment
+      parameters:
+      - explode: false
+        in: path
+        name: paymentId
+        required: true
+        schema:
+          example: pay_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+          description: Payment
+      security:
+      - OAuth2:
+        - payments:read
+      summary: Get payment
+      tags:
+      - Payments
+      x-accepts: application/json
+      x-tags:
+      - tag: Payments
+  /payments:
+    get:
+      operationId: listPayments
+      parameters:
+      - explode: true
+        in: query
+        name: customer_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: agent_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          $ref: "#/components/schemas/PaymentStatus"
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentList"
+          description: Payment list
+      security:
+      - OAuth2:
+        - payments:read
+      summary: List payments
+      tags:
+      - Payments
+      x-accepts: application/json
+      x-tags:
+      - tag: Payments
+  /payments/{paymentId}/authorize:
+    post:
+      operationId: authorizePayment
+      parameters:
+      - explode: false
+        in: path
+        name: paymentId
+        required: true
+        schema:
+          example: pay_01JABC123
+          type: string
+        style: simple
+      - description: |
+          Unique key for safely retrying a mutating operation.
+          Reusing a key with a different request body must return 409.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          example: 01JABC123XYZ789
+          maxLength: 255
+          minLength: 16
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Authorization"
+          description: Authorization result
+      security:
+      - OAuth2:
+        - payments:execute
+      summary: Authorize payment
+      tags:
+      - Authorizations
+      x-accepts: application/json
+      x-tags:
+      - tag: Authorizations
+  /authorizations/{authorizationId}:
+    get:
+      operationId: getAuthorization
+      parameters:
+      - explode: false
+        in: path
+        name: authorizationId
+        required: true
+        schema:
+          example: auth_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Authorization"
+          description: Authorization
+      security:
+      - OAuth2:
+        - payments:read
+      summary: Get authorization
+      tags:
+      - Authorizations
+      x-accepts: application/json
+      x-tags:
+      - tag: Authorizations
+  /authorizations/{authorizationId}/capture:
+    post:
+      operationId: captureAuthorization
+      parameters:
+      - explode: false
+        in: path
+        name: authorizationId
+        required: true
+        schema:
+          example: auth_01JABC123
+          type: string
+        style: simple
+      - description: |
+          Unique key for safely retrying a mutating operation.
+          Reusing a key with a different request body must return 409.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          example: 01JABC123XYZ789
+          maxLength: 255
+          minLength: 16
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptureRequest"
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+          description: Captured payment
+      security:
+      - OAuth2:
+        - payments:execute
+      summary: Capture authorized payment
+      tags:
+      - Captures
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Captures
+  /payments/{paymentId}/refunds:
+    get:
+      operationId: listRefunds
+      parameters:
+      - explode: false
+        in: path
+        name: paymentId
+        required: true
+        schema:
+          example: pay_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listRefunds_200_response"
+          description: Refund list
+      security:
+      - OAuth2:
+        - payments:read
+      summary: List payment refunds
+      tags:
+      - Refunds
+      x-accepts: application/json
+      x-tags:
+      - tag: Refunds
+    post:
+      operationId: createRefund
+      parameters:
+      - explode: false
+        in: path
+        name: paymentId
+        required: true
+        schema:
+          example: pay_01JABC123
+          type: string
+        style: simple
+      - description: |
+          Unique key for safely retrying a mutating operation.
+          Reusing a key with a different request body must return 409.
+        explode: false
+        in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          example: 01JABC123XYZ789
+          maxLength: 255
+          minLength: 16
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRefundRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+          description: Refund created
+      security:
+      - OAuth2:
+        - payments:refund
+      summary: Create refund
+      tags:
+      - Refunds
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Refunds
+  /refunds/{refundId}:
+    get:
+      operationId: getRefund
+      parameters:
+      - explode: false
+        in: path
+        name: refundId
+        required: true
+        schema:
+          example: ref_01JABC123
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Refund"
+          description: Refund
+      security:
+      - OAuth2:
+        - payments:read
+      summary: Get refund
+      tags:
+      - Refunds
+      x-accepts: application/json
+      x-tags:
+      - tag: Refunds
+  /webhooks:
+    get:
+      operationId: listWebhooks
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/listWebhooks_200_response"
+          description: Webhook endpoints
+      security:
+      - OAuth2:
+        - webhooks:read
+      summary: List webhook endpoints
+      tags:
+      - Webhooks
+      x-accepts: application/json
+      x-tags:
+      - tag: Webhooks
+    post:
+      operationId: createWebhook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWebhookRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Webhook"
+          description: Webhook endpoint created
+      security:
+      - OAuth2:
+        - webhooks:write
+      summary: Register webhook endpoint
+      tags:
+      - Webhooks
+      x-content-type: application/json
+      x-accepts: application/json
+      x-tags:
+      - tag: Webhooks
+  /webhooks/{webhookId}:
+    delete:
+      operationId: deleteWebhook
+      parameters:
+      - explode: false
+        in: path
+        name: webhookId
+        required: true
+        schema:
+          example: wh_01JABC123
+          type: string
+        style: simple
+      responses:
+        "204":
+          description: Webhook deleted
+      security:
+      - OAuth2:
+        - webhooks:write
+      summary: Delete webhook
+      tags:
+      - Webhooks
+      x-accepts: application/json
+      x-tags:
+      - tag: Webhooks
+  /health:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/healthCheck_200_response"
+          description: Service healthy
+      security: []
+      summary: Health check
+      tags:
+      - Health
+      x-accepts: application/json
+      x-tags:
+      - tag: Health
+components:
+  parameters:
+    AgentId:
+      explode: false
+      in: path
+      name: agentId
+      required: true
+      schema:
+        example: agt_01JABC123
+        type: string
+      style: simple
+    CustomerId:
+      explode: false
+      in: path
+      name: customerId
+      required: true
+      schema:
+        example: cus_01JABC123
+        type: string
+      style: simple
+    PaymentMethodId:
+      explode: false
+      in: path
+      name: paymentMethodId
+      required: true
+      schema:
+        example: pm_01JABC123
+        type: string
+      style: simple
+    PaymentIntentId:
+      explode: false
+      in: path
+      name: paymentIntentId
+      required: true
+      schema:
+        example: pi_01JABC123
+        type: string
+      style: simple
+    PaymentId:
+      explode: false
+      in: path
+      name: paymentId
+      required: true
+      schema:
+        example: pay_01JABC123
+        type: string
+      style: simple
+    AuthorizationId:
+      explode: false
+      in: path
+      name: authorizationId
+      required: true
+      schema:
+        example: auth_01JABC123
+        type: string
+      style: simple
+    RefundId:
+      explode: false
+      in: path
+      name: refundId
+      required: true
+      schema:
+        example: ref_01JABC123
+        type: string
+      style: simple
+    WebhookId:
+      explode: false
+      in: path
+      name: webhookId
+      required: true
+      schema:
+        example: wh_01JABC123
+        type: string
+      style: simple
+    IdempotencyKey:
+      description: |
+        Unique key for safely retrying a mutating operation.
+        Reusing a key with a different request body must return 409.
+      explode: false
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema:
+        example: 01JABC123XYZ789
+        maxLength: 255
+        minLength: 16
+        type: string
+      style: simple
+    Limit:
+      explode: true
+      in: query
+      name: limit
+      required: false
+      schema:
+        default: 20
+        maximum: 100
+        minimum: 1
+        type: integer
+      style: form
+    Cursor:
+      explode: true
+      in: query
+      name: cursor
+      required: false
+      schema:
+        type: string
+      style: form
+  responses:
+    BadRequest:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+      description: Invalid request
+    Unauthorized:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+      description: Authentication failed
+    NotFound:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+      description: Resource not found
+    Conflict:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+      description: Conflict or idempotency violation
+  schemas:
+    Money:
+      example:
+        amount: 12500
+        currency: USD
+      properties:
+        amount:
+          description: Amount in the currency's smallest unit.
+          example: 12500
+          minimum: 1
+          type: integer
+        currency:
+          example: USD
+          pattern: "^[A-Z]{3}$"
+          type: string
+      required:
+      - amount
+      - currency
+      type: object
+    Agent:
+      example:
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        name: TravelBookingAgent
+        description: description
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: agt_01JABC123
+        spending_policy:
+          monthly_limit:
+            amount: 12500
+            currency: USD
+          require_human_approval_above:
+            amount: 12500
+            currency: USD
+          allowed_merchants:
+          - allowed_merchants
+          - allowed_merchants
+          allowed_currencies:
+          - allowed_currencies
+          - allowed_currencies
+          allowed_payment_methods:
+          - null
+          - null
+          max_transaction:
+            amount: 12500
+            currency: USD
+          daily_limit:
+            amount: 12500
+            currency: USD
+        status: active
+      properties:
+        id:
+          example: agt_01JABC123
+          type: string
+        name:
+          example: TravelBookingAgent
+          type: string
+        description:
+          type: string
+        status:
+          enum:
+          - active
+          - suspended
+          - revoked
+          type: string
+        spending_policy:
+          $ref: "#/components/schemas/SpendingPolicy"
+        created_at:
+          format: date-time
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - id
+      - name
+      - status
+      type: object
+    SpendingPolicy:
+      example:
+        monthly_limit:
+          amount: 12500
+          currency: USD
+        require_human_approval_above:
+          amount: 12500
+          currency: USD
+        allowed_merchants:
+        - allowed_merchants
+        - allowed_merchants
+        allowed_currencies:
+        - allowed_currencies
+        - allowed_currencies
+        allowed_payment_methods:
+        - null
+        - null
+        max_transaction:
+          amount: 12500
+          currency: USD
+        daily_limit:
+          amount: 12500
+          currency: USD
+      properties:
+        max_transaction:
+          $ref: "#/components/schemas/Money"
+        daily_limit:
+          $ref: "#/components/schemas/Money"
+        monthly_limit:
+          $ref: "#/components/schemas/Money"
+        allowed_currencies:
+          items:
+            type: string
+          type: array
+        allowed_payment_methods:
+          items:
+            $ref: "#/components/schemas/PaymentMethodType"
+          type: array
+        require_human_approval_above:
+          $ref: "#/components/schemas/Money"
+        allowed_merchants:
+          items:
+            type: string
+          type: array
+      type: object
+    CreateAgentRequest:
+      example:
+        name: name
+        description: description
+        spending_policy:
+          monthly_limit:
+            amount: 12500
+            currency: USD
+          require_human_approval_above:
+            amount: 12500
+            currency: USD
+          allowed_merchants:
+          - allowed_merchants
+          - allowed_merchants
+          allowed_currencies:
+          - allowed_currencies
+          - allowed_currencies
+          allowed_payment_methods:
+          - null
+          - null
+          max_transaction:
+            amount: 12500
+            currency: USD
+          daily_limit:
+            amount: 12500
+            currency: USD
+      properties:
+        name:
+          minLength: 1
+          type: string
+        description:
+          type: string
+        spending_policy:
+          $ref: "#/components/schemas/SpendingPolicy"
+      required:
+      - name
+      type: object
+    UpdateAgentRequest:
+      example:
+        name: name
+        description: description
+        spending_policy:
+          monthly_limit:
+            amount: 12500
+            currency: USD
+          require_human_approval_above:
+            amount: 12500
+            currency: USD
+          allowed_merchants:
+          - allowed_merchants
+          - allowed_merchants
+          allowed_currencies:
+          - allowed_currencies
+          - allowed_currencies
+          allowed_payment_methods:
+          - null
+          - null
+          max_transaction:
+            amount: 12500
+            currency: USD
+          daily_limit:
+            amount: 12500
+            currency: USD
+        status: active
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          enum:
+          - active
+          - suspended
+          type: string
+        spending_policy:
+          $ref: "#/components/schemas/SpendingPolicy"
+      type: object
+    Customer:
+      example:
+        country: US
+        metadata:
+          key: ""
+        name: name
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: cus_01JABC123
+        email: email
+      properties:
+        id:
+          example: cus_01JABC123
+          type: string
+        email:
+          format: email
+          type: string
+        name:
+          type: string
+        country:
+          description: ISO 3166-1 alpha-2 country code.
+          example: US
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - created_at
+      - id
+      type: object
+    CreateCustomerRequest:
+      example:
+        country: country
+        metadata:
+          key: ""
+        name: name
+        email: email
+      properties:
+        email:
+          format: email
+          type: string
+        name:
+          type: string
+        country:
+          pattern: "^[A-Z]{2}$"
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      type: object
+    UpdateCustomerRequest:
+      example:
+        metadata:
+          key: ""
+        name: name
+        email: email
+      properties:
+        email:
+          format: email
+          type: string
+        name:
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      type: object
+    PaymentMethodType:
+      enum:
+      - card
+      - bank_account
+      - wallet
+      type: string
+    CardDetails:
+      example:
+        last4: "4242"
+        expiry_month: 1
+        fingerprint: fingerprint
+        brand: visa
+        expiry_year: 6
+      properties:
+        brand:
+          example: visa
+          type: string
+        last4:
+          example: "4242"
+          type: string
+        expiry_month:
+          maximum: 12
+          minimum: 1
+          type: integer
+        expiry_year:
+          type: integer
+        fingerprint:
+          type: string
+      type: object
+    BankAccountDetails:
+      example:
+        country: country
+        last4: last4
+        account_type: checking
+        bank_name: bank_name
+      properties:
+        bank_name:
+          type: string
+        country:
+          type: string
+        last4:
+          type: string
+        account_type:
+          enum:
+          - checking
+          - savings
+          - current
+          - other
+          type: string
+      type: object
+    WalletDetails:
+      example:
+        provider: apple_pay
+        wallet_account_id: wallet_account_id
+      properties:
+        provider:
+          example: apple_pay
+          type: string
+        wallet_account_id:
+          type: string
+      type: object
+    PaymentMethod:
+      example:
+        wallet:
+          provider: apple_pay
+          wallet_account_id: wallet_account_id
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: pm_01JABC123
+        customer_id: customer_id
+        type: null
+        card:
+          last4: "4242"
+          expiry_month: 1
+          fingerprint: fingerprint
+          brand: visa
+          expiry_year: 6
+        status: active
+        bank_account:
+          country: country
+          last4: last4
+          account_type: checking
+          bank_name: bank_name
+      properties:
+        id:
+          example: pm_01JABC123
+          type: string
+        customer_id:
+          type: string
+        type:
+          $ref: "#/components/schemas/PaymentMethodType"
+        status:
+          enum:
+          - active
+          - inactive
+          - expired
+          type: string
+        card:
+          $ref: "#/components/schemas/CardDetails"
+        bank_account:
+          $ref: "#/components/schemas/BankAccountDetails"
+        wallet:
+          $ref: "#/components/schemas/WalletDetails"
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - customer_id
+      - id
+      - status
+      - type
+      type: object
+    CreatePaymentMethodRequest:
+      example:
+        metadata:
+          key: ""
+        customer_id: customer_id
+        type: null
+        token: token
+      properties:
+        customer_id:
+          type: string
+        type:
+          $ref: "#/components/schemas/PaymentMethodType"
+        token:
+          description: |
+            Token generated by a PCI-compliant payment instrument
+            collection component. Raw PAN/account credentials must
+            not be sent to this API.
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      required:
+      - customer_id
+      - token
+      - type
+      type: object
+    PaymentIntentStatus:
+      enum:
+      - requires_payment_method
+      - requires_confirmation
+      - requires_action
+      - processing
+      - succeeded
+      - failed
+      - canceled
+      - expired
+      type: string
+    PaymentStatus:
+      enum:
+      - pending
+      - requires_action
+      - authorized
+      - processing
+      - succeeded
+      - failed
+      - canceled
+      - partially_refunded
+      - refunded
+      type: string
+    CreatePaymentIntentRequest:
+      example:
+        capture_method: automatic
+        amount:
+          amount: 12500
+          currency: USD
+        metadata:
+          key: ""
+        agent_id: agent_id
+        agent_context:
+          initiated_by: agent
+          user_request_id: user_request_id
+          purpose: purpose
+          task_id: task_id
+          reasoning_reference: reasoning_reference
+        approval_policy:
+          approver_type: customer
+          approval_token: approval_token
+          required: true
+        description: description
+        merchant:
+          country: country
+          category_code: category_code
+          name: name
+          merchant_id: merchant_id
+          url: https://openapi-generator.tech
+        confirmation_method: automatic
+        payment_method_id: payment_method_id
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        return_url: https://openapi-generator.tech
+        customer_id: customer_id
+      properties:
+        amount:
+          $ref: "#/components/schemas/Money"
+        customer_id:
+          type: string
+        agent_id:
+          type: string
+        payment_method_id:
+          type: string
+        description:
+          type: string
+        merchant:
+          $ref: "#/components/schemas/Merchant"
+        capture_method:
+          default: automatic
+          enum:
+          - automatic
+          - manual
+          type: string
+        confirmation_method:
+          default: automatic
+          enum:
+          - automatic
+          - explicit
+          type: string
+        return_url:
+          format: uri
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+        agent_context:
+          $ref: "#/components/schemas/AgentContext"
+        approval_policy:
+          $ref: "#/components/schemas/ApprovalPolicy"
+      required:
+      - agent_id
+      - amount
+      - customer_id
+      - payment_method_id
+      type: object
+    UpdatePaymentIntentRequest:
+      example:
+        payment_method_id: payment_method_id
+        metadata:
+          key: ""
+        description: description
+      properties:
+        description:
+          type: string
+        payment_method_id:
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      type: object
+    ExecutePaymentRequest:
+      example:
+        metadata:
+          key: ""
+        three_ds_result: three_ds_result
+        confirmation_token: confirmation_token
+      properties:
+        confirmation_token:
+          description: |
+            Optional confirmation token proving that any required
+            customer or human approval has been completed.
+          type: string
+        three_ds_result:
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      type: object
+    AgentContext:
+      description: |
+        Audit information describing why an AI agent initiated
+        the transaction.
+      example:
+        initiated_by: agent
+        user_request_id: user_request_id
+        purpose: purpose
+        task_id: task_id
+        reasoning_reference: reasoning_reference
+      properties:
+        task_id:
+          type: string
+        user_request_id:
+          type: string
+        purpose:
+          type: string
+        reasoning_reference:
+          description: |
+            Reference to an auditable decision record. Do not put
+            chain-of-thought or private model reasoning in this field.
+          type: string
+        initiated_by:
+          enum:
+          - agent
+          - user
+          - system
+          type: string
+      type: object
+    ApprovalPolicy:
+      example:
+        approver_type: customer
+        approval_token: approval_token
+        required: true
+      properties:
+        required:
+          type: boolean
+        approver_type:
+          enum:
+          - customer
+          - merchant
+          - administrator
+          type: string
+        approval_token:
+          type: string
+      type: object
+    Merchant:
+      example:
+        country: country
+        category_code: category_code
+        name: name
+        merchant_id: merchant_id
+        url: https://openapi-generator.tech
+      properties:
+        merchant_id:
+          type: string
+        name:
+          type: string
+        country:
+          pattern: "^[A-Z]{2}$"
+          type: string
+        category_code:
+          type: string
+        url:
+          format: uri
+          type: string
+      type: object
+    PaymentIntent:
+      example:
+        capture_method: automatic
+        amount:
+          amount: 12500
+          currency: USD
+        metadata:
+          key: ""
+        agent_id: agent_id
+        amount_received:
+          amount: 12500
+          currency: USD
+        merchant:
+          country: country
+          category_code: category_code
+          name: name
+          merchant_id: merchant_id
+          url: https://openapi-generator.tech
+        created_at: 2000-01-23T04:56:07.000+00:00
+        payment_method_id: payment_method_id
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        failure:
+          retryable: true
+          code: card_declined
+          decline_code: decline_code
+          message: message
+        next_action:
+          type: customer_approval
+          url: https://openapi-generator.tech
+          token: token
+        id: pi_01JABC123
+        client_secret: client_secret
+        customer_id: customer_id
+        status: null
+      properties:
+        id:
+          example: pi_01JABC123
+          type: string
+        amount:
+          $ref: "#/components/schemas/Money"
+        amount_received:
+          $ref: "#/components/schemas/Money"
+        status:
+          $ref: "#/components/schemas/PaymentIntentStatus"
+        customer_id:
+          type: string
+        agent_id:
+          type: string
+        payment_method_id:
+          type: string
+        merchant:
+          $ref: "#/components/schemas/Merchant"
+        capture_method:
+          enum:
+          - automatic
+          - manual
+          type: string
+        client_secret:
+          type: string
+          writeOnly: true
+        next_action:
+          $ref: "#/components/schemas/NextAction"
+        failure:
+          $ref: "#/components/schemas/PaymentFailure"
+        created_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      required:
+      - agent_id
+      - amount
+      - customer_id
+      - id
+      - status
+      type: object
+    NextAction:
+      example:
+        type: customer_approval
+        url: https://openapi-generator.tech
+        token: token
+      properties:
+        type:
+          enum:
+          - customer_approval
+          - three_d_secure
+          - bank_redirect
+          - wallet_authorization
+          - verification
+          type: string
+        url:
+          format: uri
+          type: string
+        token:
+          type: string
+      type: object
+    Payment:
+      example:
+        amount:
+          amount: 12500
+          currency: USD
+        payment_intent_id: payment_intent_id
+        agent_id: agent_id
+        amount_captured:
+          amount: 12500
+          currency: USD
+        created_at: 2000-01-23T04:56:07.000+00:00
+        amount_authorized:
+          amount: 12500
+          currency: USD
+        processor: processor
+        amount_refunded:
+          amount: 12500
+          currency: USD
+        processor_transaction_id: processor_transaction_id
+        payment_method_id: payment_method_id
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        failure:
+          retryable: true
+          code: card_declined
+          decline_code: decline_code
+          message: message
+        id: pay_01JABC123
+        customer_id: customer_id
+        status: null
+      properties:
+        id:
+          example: pay_01JABC123
+          type: string
+        payment_intent_id:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Money"
+        amount_authorized:
+          $ref: "#/components/schemas/Money"
+        amount_captured:
+          $ref: "#/components/schemas/Money"
+        amount_refunded:
+          $ref: "#/components/schemas/Money"
+        status:
+          $ref: "#/components/schemas/PaymentStatus"
+        payment_method_id:
+          type: string
+        agent_id:
+          type: string
+        customer_id:
+          type: string
+        processor:
+          type: string
+        processor_transaction_id:
+          type: string
+        failure:
+          $ref: "#/components/schemas/PaymentFailure"
+        created_at:
+          format: date-time
+          type: string
+        updated_at:
+          format: date-time
+          type: string
+      required:
+      - amount
+      - id
+      - payment_intent_id
+      - status
+      type: object
+    PaymentFailure:
+      example:
+        retryable: true
+        code: card_declined
+        decline_code: decline_code
+        message: message
+      properties:
+        code:
+          example: card_declined
+          type: string
+        message:
+          type: string
+        decline_code:
+          type: string
+        retryable:
+          type: boolean
+      type: object
+    PaymentExecutionError:
+      properties:
+        error:
+          $ref: "#/components/schemas/Error"
+        payment:
+          $ref: "#/components/schemas/Payment"
+        next_action:
+          $ref: "#/components/schemas/NextAction"
+      type: object
+    Authorization:
+      example:
+        amount:
+          amount: 12500
+          currency: USD
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        payment_id: payment_id
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        status: pending
+      properties:
+        id:
+          type: string
+        payment_id:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Money"
+        status:
+          enum:
+          - pending
+          - authorized
+          - declined
+          - expired
+          - reversed
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - amount
+      - id
+      - payment_id
+      - status
+      type: object
+    CaptureRequest:
+      example:
+        amount:
+          amount: 12500
+          currency: USD
+      properties:
+        amount:
+          $ref: "#/components/schemas/Money"
+      type: object
+    CreateRefundRequest:
+      example:
+        reason: duplicate
+        amount:
+          amount: 12500
+          currency: USD
+        metadata:
+          key: ""
+      properties:
+        amount:
+          $ref: "#/components/schemas/Money"
+        reason:
+          enum:
+          - duplicate
+          - requested_by_customer
+          - fraudulent
+          - product_not_received
+          - other
+          type: string
+        metadata:
+          additionalProperties: true
+          type: object
+      required:
+      - reason
+      type: object
+    Refund:
+      example:
+        reason: reason
+        amount:
+          amount: 12500
+          currency: USD
+        payment_id: payment_id
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: ref_01JABC123
+        status: pending
+      properties:
+        id:
+          example: ref_01JABC123
+          type: string
+        payment_id:
+          type: string
+        amount:
+          $ref: "#/components/schemas/Money"
+        status:
+          enum:
+          - pending
+          - processing
+          - succeeded
+          - failed
+          type: string
+        reason:
+          type: string
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - amount
+      - id
+      - payment_id
+      - status
+      type: object
+    CreateWebhookRequest:
+      example:
+        url: https://openapi-generator.tech
+        events:
+        - null
+        - null
+      properties:
+        url:
+          format: uri
+          type: string
+        events:
+          items:
+            $ref: "#/components/schemas/WebhookEventType"
+          type: array
+      required:
+      - events
+      - url
+      type: object
+    Webhook:
+      example:
+        signing_secret: signing_secret
+        created_at: 2000-01-23T04:56:07.000+00:00
+        id: id
+        url: https://openapi-generator.tech
+        events:
+        - null
+        - null
+        status: active
+      properties:
+        id:
+          type: string
+        url:
+          format: uri
+          type: string
+        events:
+          items:
+            $ref: "#/components/schemas/WebhookEventType"
+          type: array
+        status:
+          enum:
+          - active
+          - disabled
+          type: string
+        signing_secret:
+          type: string
+          writeOnly: true
+        created_at:
+          format: date-time
+          type: string
+      required:
+      - events
+      - id
+      - url
+      type: object
+    WebhookEventType:
+      enum:
+      - payment_intent.created
+      - payment_intent.requires_action
+      - payment_intent.processing
+      - payment_intent.succeeded
+      - payment_intent.failed
+      - payment_intent.canceled
+      - payment.authorized
+      - payment.captured
+      - payment.succeeded
+      - payment.failed
+      - refund.created
+      - refund.succeeded
+      - refund.failed
+      - payment_method.created
+      - payment_method.expired
+      type: string
+    WebhookEvent:
+      properties:
+        id:
+          example: evt_01JABC123
+          type: string
+        type:
+          $ref: "#/components/schemas/WebhookEventType"
+        created_at:
+          format: date-time
+          type: string
+        data:
+          additionalProperties: true
+          type: object
+      required:
+      - created_at
+      - data
+      - id
+      - type
+      type: object
+    Error:
+      properties:
+        type:
+          example: https://api.example-payments.com/errors/payment_declined
+          type: string
+        code:
+          example: payment_declined
+          type: string
+        message:
+          type: string
+        param:
+          type: string
+        request_id:
+          type: string
+        retryable:
+          type: boolean
+      required:
+      - code
+      - message
+      - type
+      type: object
+    CustomerList:
+      example:
+        next_cursor: next_cursor
+        data:
+        - country: US
+          metadata:
+            key: ""
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: cus_01JABC123
+          email: email
+        - country: US
+          metadata:
+            key: ""
+          name: name
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: cus_01JABC123
+          email: email
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Customer"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      type: object
+    PaymentIntentList:
+      example:
+        next_cursor: next_cursor
+        data:
+        - capture_method: automatic
+          amount:
+            amount: 12500
+            currency: USD
+          metadata:
+            key: ""
+          agent_id: agent_id
+          amount_received:
+            amount: 12500
+            currency: USD
+          merchant:
+            country: country
+            category_code: category_code
+            name: name
+            merchant_id: merchant_id
+            url: https://openapi-generator.tech
+          created_at: 2000-01-23T04:56:07.000+00:00
+          payment_method_id: payment_method_id
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          failure:
+            retryable: true
+            code: card_declined
+            decline_code: decline_code
+            message: message
+          next_action:
+            type: customer_approval
+            url: https://openapi-generator.tech
+            token: token
+          id: pi_01JABC123
+          client_secret: client_secret
+          customer_id: customer_id
+          status: null
+        - capture_method: automatic
+          amount:
+            amount: 12500
+            currency: USD
+          metadata:
+            key: ""
+          agent_id: agent_id
+          amount_received:
+            amount: 12500
+            currency: USD
+          merchant:
+            country: country
+            category_code: category_code
+            name: name
+            merchant_id: merchant_id
+            url: https://openapi-generator.tech
+          created_at: 2000-01-23T04:56:07.000+00:00
+          payment_method_id: payment_method_id
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          failure:
+            retryable: true
+            code: card_declined
+            decline_code: decline_code
+            message: message
+          next_action:
+            type: customer_approval
+            url: https://openapi-generator.tech
+            token: token
+          id: pi_01JABC123
+          client_secret: client_secret
+          customer_id: customer_id
+          status: null
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/PaymentIntent"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      type: object
+    PaymentList:
+      example:
+        next_cursor: next_cursor
+        data:
+        - amount:
+            amount: 12500
+            currency: USD
+          payment_intent_id: payment_intent_id
+          agent_id: agent_id
+          amount_captured:
+            amount: 12500
+            currency: USD
+          created_at: 2000-01-23T04:56:07.000+00:00
+          amount_authorized:
+            amount: 12500
+            currency: USD
+          processor: processor
+          amount_refunded:
+            amount: 12500
+            currency: USD
+          processor_transaction_id: processor_transaction_id
+          payment_method_id: payment_method_id
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          failure:
+            retryable: true
+            code: card_declined
+            decline_code: decline_code
+            message: message
+          id: pay_01JABC123
+          customer_id: customer_id
+          status: null
+        - amount:
+            amount: 12500
+            currency: USD
+          payment_intent_id: payment_intent_id
+          agent_id: agent_id
+          amount_captured:
+            amount: 12500
+            currency: USD
+          created_at: 2000-01-23T04:56:07.000+00:00
+          amount_authorized:
+            amount: 12500
+            currency: USD
+          processor: processor
+          amount_refunded:
+            amount: 12500
+            currency: USD
+          processor_transaction_id: processor_transaction_id
+          payment_method_id: payment_method_id
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          failure:
+            retryable: true
+            code: card_declined
+            decline_code: decline_code
+            message: message
+          id: pay_01JABC123
+          customer_id: customer_id
+          status: null
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Payment"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      type: object
+    listAgents_200_response:
+      example:
+        data:
+        - updated_at: 2000-01-23T04:56:07.000+00:00
+          name: TravelBookingAgent
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: agt_01JABC123
+          spending_policy:
+            monthly_limit:
+              amount: 12500
+              currency: USD
+            require_human_approval_above:
+              amount: 12500
+              currency: USD
+            allowed_merchants:
+            - allowed_merchants
+            - allowed_merchants
+            allowed_currencies:
+            - allowed_currencies
+            - allowed_currencies
+            allowed_payment_methods:
+            - null
+            - null
+            max_transaction:
+              amount: 12500
+              currency: USD
+            daily_limit:
+              amount: 12500
+              currency: USD
+          status: active
+        - updated_at: 2000-01-23T04:56:07.000+00:00
+          name: TravelBookingAgent
+          description: description
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: agt_01JABC123
+          spending_policy:
+            monthly_limit:
+              amount: 12500
+              currency: USD
+            require_human_approval_above:
+              amount: 12500
+              currency: USD
+            allowed_merchants:
+            - allowed_merchants
+            - allowed_merchants
+            allowed_currencies:
+            - allowed_currencies
+            - allowed_currencies
+            allowed_payment_methods:
+            - null
+            - null
+            max_transaction:
+              amount: 12500
+              currency: USD
+            daily_limit:
+              amount: 12500
+              currency: USD
+          status: active
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Agent"
+          type: array
+      type: object
+    listPaymentMethods_200_response:
+      example:
+        data:
+        - wallet:
+            provider: apple_pay
+            wallet_account_id: wallet_account_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: pm_01JABC123
+          customer_id: customer_id
+          type: null
+          card:
+            last4: "4242"
+            expiry_month: 1
+            fingerprint: fingerprint
+            brand: visa
+            expiry_year: 6
+          status: active
+          bank_account:
+            country: country
+            last4: last4
+            account_type: checking
+            bank_name: bank_name
+        - wallet:
+            provider: apple_pay
+            wallet_account_id: wallet_account_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: pm_01JABC123
+          customer_id: customer_id
+          type: null
+          card:
+            last4: "4242"
+            expiry_month: 1
+            fingerprint: fingerprint
+            brand: visa
+            expiry_year: 6
+          status: active
+          bank_account:
+            country: country
+            last4: last4
+            account_type: checking
+            bank_name: bank_name
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/PaymentMethod"
+          type: array
+      type: object
+    listRefunds_200_response:
+      example:
+        data:
+        - reason: reason
+          amount:
+            amount: 12500
+            currency: USD
+          payment_id: payment_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: ref_01JABC123
+          status: pending
+        - reason: reason
+          amount:
+            amount: 12500
+            currency: USD
+          payment_id: payment_id
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: ref_01JABC123
+          status: pending
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Refund"
+          type: array
+      type: object
+    listWebhooks_200_response:
+      example:
+        data:
+        - signing_secret: signing_secret
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          url: https://openapi-generator.tech
+          events:
+          - null
+          - null
+          status: active
+        - signing_secret: signing_secret
+          created_at: 2000-01-23T04:56:07.000+00:00
+          id: id
+          url: https://openapi-generator.tech
+          events:
+          - null
+          - null
+          status: active
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/Webhook"
+          type: array
+      type: object
+    healthCheck_200_response:
+      example:
+        version: 1.0.0
+        status: healthy
+      properties:
+        status:
+          example: healthy
+          type: string
+        version:
+          example: 1.0.0
+          type: string
+      type: object
+  securitySchemes:
+    OAuth2:
+      description: |
+        OAuth 2.0 authorization for human users, merchants, applications,
+        and AI agents. Agents should receive narrowly scoped access tokens
+        and should not receive unrestricted merchant credentials.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example-payments.com/oauth/authorize
+          scopes:
+            agents:read: Read agent information
+            agents:write: Manage agents
+            customers:read: Read customers
+            customers:write: Manage customers
+            payment_methods:read: Read payment methods
+            payment_methods:write: Create and manage payment methods
+            payments:read: Read payment information
+            payments:write: Create and modify payment intents
+            payments:execute: Execute payments
+            payments:refund: Create refunds
+            webhooks:read: Read webhook configuration
+            webhooks:write: Manage webhooks
+          tokenUrl: https://auth.example-payments.com/oauth/token
+      type: oauth2
